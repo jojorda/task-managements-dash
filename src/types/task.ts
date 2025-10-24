@@ -4,6 +4,9 @@ export interface Task {
   description?: string;
   completed: boolean;
   priority?: 'low' | 'medium' | 'high';
+  startDate?: string;
+  endDate?: string;
+  pic?: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -12,6 +15,9 @@ export interface CreateTaskRequest {
   title: string;
   description?: string;
   priority?: 'low' | 'medium' | 'high';
+  startDate?: string;
+  endDate?: string;
+  pic?: string;
 }
 
 export interface UpdateTaskRequest {
@@ -19,6 +25,9 @@ export interface UpdateTaskRequest {
   description?: string;
   completed?: boolean;
   priority?: 'low' | 'medium' | 'high';
+  startDate?: string;
+  endDate?: string;
+  pic?: string;
 }
 
 export interface ApiResponse<T> {

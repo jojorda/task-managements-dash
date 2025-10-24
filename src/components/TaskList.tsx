@@ -12,6 +12,43 @@ const TaskList: React.FC<TaskListProps> = ({ onEditTask }) => {
   const dispatch = useDispatch<AppDispatch>();
   const { tasks, loading, error } = useSelector((state: RootState) => state.tasks);
 
+  const getTaskStatus = (task: Task) => {
+    if (task.completed) {
+      return { status: 'completed', label: 'Completed', color: 'green' };
+    }
+    
+    const today = new Date();
+    const startDate = task.startDate ? new Date(task.startDate) : null;
+    const endDate = task.endDate ? new Date(task.endDate) : null;
+    
+    // If no dates are set, consider it pending
+    if (!startDate && !endDate) {
+      return { status: 'pending', label: 'Pending', color: 'yellow' };
+    }
+    
+    // If start date is in the future, it's pending
+    if (startDate && startDate > today) {
+      return { status: 'pending', label: 'Pending', color: 'yellow' };
+    }
+    
+    // If start date has passed but not completed, it's on going
+    if (startDate && startDate <= today) {
+      return { status: 'ongoing', label: 'On Going', color: 'blue' };
+    }
+    
+    // If only end date exists and it's in the future, it's on going
+    if (endDate && endDate > today) {
+      return { status: 'ongoing', label: 'On Going', color: 'blue' };
+    }
+    
+    // If end date has passed and not completed, it's overdue
+    if (endDate && endDate < today) {
+      return { status: 'overdue', label: 'Overdue', color: 'red' };
+    }
+    
+    return { status: 'pending', label: 'Pending', color: 'yellow' };
+  };
+
   const handleToggleTask = (id: number) => {
     dispatch(toggleTask(id));
   };
@@ -66,9 +103,13 @@ const TaskList: React.FC<TaskListProps> = ({ onEditTask }) => {
         <div
           key={task.id}
           className={`bg-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 p-6 border-l-4 ${
-            task.completed 
-              ? 'border-green-500 bg-gradient-to-r from-green-50 to-emerald-50' 
-              : 'border-blue-500 bg-gradient-to-r from-blue-50 to-indigo-50'
+            getTaskStatus(task).color === 'green'
+              ? 'border-green-500 bg-gradient-to-r from-green-50 to-emerald-50'
+              : getTaskStatus(task).color === 'blue'
+              ? 'border-blue-500 bg-gradient-to-r from-blue-50 to-indigo-50'
+              : getTaskStatus(task).color === 'yellow'
+              ? 'border-yellow-500 bg-gradient-to-r from-yellow-50 to-amber-50'
+              : 'border-red-500 bg-gradient-to-r from-red-50 to-pink-50'
           }`}
         >
           <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between space-y-4 lg:space-y-0">
@@ -93,11 +134,24 @@ const TaskList: React.FC<TaskListProps> = ({ onEditTask }) => {
                   )}
                 </button>
                 <div className="flex-1">
-                  <h3 className={`text-lg font-bold mb-2 ${
-                    task.completed ? 'line-through text-gray-500' : 'text-gray-900'
-                  }`}>
-                    {task.title}
-                  </h3>
+                  <div className="flex items-center justify-between mb-2">
+                    <h3 className={`text-lg font-bold ${
+                      task.completed ? 'line-through text-gray-500' : 'text-gray-900'
+                    }`}>
+                      {task.title}
+                    </h3>
+                    <span className={`px-3 py-1 rounded-full text-xs font-semibold ${
+                      getTaskStatus(task).color === 'green' 
+                        ? 'bg-green-100 text-green-800' 
+                        : getTaskStatus(task).color === 'blue'
+                        ? 'bg-blue-100 text-blue-800'
+                        : getTaskStatus(task).color === 'yellow'
+                        ? 'bg-yellow-100 text-yellow-800'
+                        : 'bg-red-100 text-red-800'
+                    }`}>
+                      {getTaskStatus(task).label}
+                    </span>
+                  </div>
                   
                   {task.description && (
                     <p className={`text-gray-600 mb-3 ${
@@ -108,7 +162,7 @@ const TaskList: React.FC<TaskListProps> = ({ onEditTask }) => {
                   )}
                   
                   <div className="flex flex-col sm:flex-row sm:items-center text-sm text-gray-500 space-y-1 sm:space-y-0 sm:space-x-4">
-                    <div className="flex items-center space-x-1">
+                    {/* <div className="flex items-center space-x-1">
                       <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                       </svg>
@@ -120,6 +174,30 @@ const TaskList: React.FC<TaskListProps> = ({ onEditTask }) => {
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                         </svg>
                         <span>Updated: {new Date(task.updatedAt).toLocaleDateString()}</span>
+                      </div>
+                    )} */}
+                    {task.startDate && (
+                      <div className="flex items-center space-x-1">
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <span>Start: {new Date(task.startDate).toLocaleDateString()}</span>
+                      </div>
+                    )}
+                    {task.endDate && (
+                      <div className="flex items-center space-x-1">
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <span>End: {new Date(task.endDate).toLocaleDateString()}</span>
+                      </div>
+                    )}
+                    {task.pic && (
+                      <div className="flex items-center space-x-1">
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                        </svg>
+                        <span>PIC: {task.pic}</span>
                       </div>
                     )}
                   </div>

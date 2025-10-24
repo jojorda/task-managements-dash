@@ -47,6 +47,9 @@ export const createTask = createAsyncThunk(
         description: taskData.description || '',
         completed: false,
         priority: taskData.priority || 'medium',
+        startDate: taskData.startDate,
+        endDate: taskData.endDate,
+        pic: taskData.pic,
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
       };

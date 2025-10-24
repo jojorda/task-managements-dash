@@ -17,6 +17,9 @@ const TaskForm: React.FC<TaskFormProps> = ({ editingTask, onCancel, onSuccess })
   const [formData, setFormData] = useState({
     title: '',
     description: '',
+    startDate: '',
+    endDate: '',
+    pic: '',
   });
 
   useEffect(() => {
@@ -24,11 +27,17 @@ const TaskForm: React.FC<TaskFormProps> = ({ editingTask, onCancel, onSuccess })
       setFormData({
         title: editingTask.title,
         description: editingTask.description || '',
+        startDate: editingTask.startDate || '',
+        endDate: editingTask.endDate || '',
+        pic: editingTask.pic || '',
       });
     } else {
       setFormData({
         title: '',
         description: '',
+        startDate: '',
+        endDate: '',
+        pic: '',
       });
     }
   }, [editingTask]);
@@ -62,23 +71,29 @@ const TaskForm: React.FC<TaskFormProps> = ({ editingTask, onCancel, onSuccess })
           taskData: {
             title: formData.title.trim(),
             description: formData.description.trim() || undefined,
+            startDate: formData.startDate || undefined,
+            endDate: formData.endDate || undefined,
+            pic: formData.pic.trim() || undefined,
           }
         })).unwrap();
       } else {
         await dispatch(createTask({
           title: formData.title.trim(),
           description: formData.description.trim() || undefined,
+          startDate: formData.startDate || undefined,
+          endDate: formData.endDate || undefined,
+          pic: formData.pic.trim() || undefined,
         })).unwrap();
       }
       
-      setFormData({ title: '', description: '' });
+      setFormData({ title: '', description: '', startDate: '', endDate: '', pic: '' });
     } catch (err) {
       // Error is handled by Redux
     }
   };
 
   const handleCancel = () => {
-    setFormData({ title: '', description: '' });
+    setFormData({ title: '', description: '', startDate: '', endDate: '', pic: '' });
     if (onCancel) {
       onCancel();
     }
@@ -146,6 +161,51 @@ const TaskForm: React.FC<TaskFormProps> = ({ editingTask, onCancel, onSuccess })
             placeholder="Add more details about this task (optional)"
             disabled={loading}
           />
+        </div>
+
+        <div>
+          <label htmlFor="pic" className="block text-sm font-semibold text-gray-700 mb-2">
+            Person In Charge (PIC)
+          </label>
+          <input
+            type="text"
+            id="pic"
+            value={formData.pic}
+            onChange={(e) => setFormData({ ...formData, pic: e.target.value })}
+            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 text-lg"
+            placeholder="Who is responsible for this task?"
+            disabled={loading}
+          />
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label htmlFor="startDate" className="block text-sm font-semibold text-gray-700 mb-2">
+              Start Date
+            </label>
+            <input
+              type="date"
+              id="startDate"
+              value={formData.startDate}
+              onChange={(e) => setFormData({ ...formData, startDate: e.target.value })}
+              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+              disabled={loading}
+            />
+          </div>
+
+          <div>
+            <label htmlFor="endDate" className="block text-sm font-semibold text-gray-700 mb-2">
+              End Date
+            </label>
+            <input
+              type="date"
+              id="endDate"
+              value={formData.endDate}
+              onChange={(e) => setFormData({ ...formData, endDate: e.target.value })}
+              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+              disabled={loading}
+            />
+          </div>
         </div>
 
         <div className="flex flex-col sm:flex-row space-y-3 sm:space-y-0 sm:space-x-4 pt-4">
